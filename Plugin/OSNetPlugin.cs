@@ -20,12 +20,12 @@ namespace OSNetMod
 	[BepInPlugin("JuanBerta.Obenseuer.OSNet", "OS/Net", Version)]
 	public class OSNetPlugin : BaseUnityPlugin
 	{
-		public const string Version = "0.1.0";
+		public const string Version = "0.1.1";
 		internal static OSNetPlugin Instance;
 
 		internal static ConfigEntry<KeyboardShortcut> OpenKey;
 		internal static ConfigEntry<float> DeviceRange, CafePricePerHour, HoldSeconds;
-		private static float heldSince = -1f; private static bool heldFired;
+		private static float heldSince = -1f; private static bool heldFired, tapForInventory;
 		internal static ConfigEntry<float> RemoteOrderFee, RemoteSellRate, CourierFee, ExchangeFee;
 		internal static ConfigEntry<float> XpPerAction, XpDailyCap;
 		internal static ConfigEntry<int> DarkWebLevel, StockInfoLevel, TraderAllShopsLevel, FeeCutLevel, InsiderLevel;
@@ -64,6 +64,7 @@ namespace OSNetMod
 			var h = new Harmony("JuanBerta.Obenseuer.OSNet");
 			h.PatchAll(typeof(BlockBool));
 			h.PatchAll(typeof(BlockAxis));
+			h.PatchAll(typeof(InventoryKeyGuard));
 			Logger.LogInfo("OS/Net " + Version + " loaded (" + Data.Vendors.Count + " shops).");
 		}
 
@@ -87,13 +88,17 @@ namespace OSNetMod
 					Device.Recheck();
 					return;
 				}
-				// hold the key to open
+				// hold the key to open; a short tap still opens the inventory (on release), see InventoryKeyGuard
 				if (OpenKey.Value.IsPressed())
 				{
-					if (heldSince < 0f) { heldSince = Time.realtimeSinceStartup; heldFired = false; }
-					else if (!heldFired && Time.realtimeSinceStartup - heldSince >= HoldSeconds.Value) { heldFired = true; TryOpen(); }
+					if (heldSince < 0f) { heldSince = Time.realtimeSinceStartup; heldFired = false; tapForInventory = InventoryKeyGuard.SharesInventoryKey() && !InventoryKeyGuard.MenuVisible(); }
+					else if (!heldFired && Time.realtimeSinceStartup - heldSince >= HoldSeconds.Value) { heldFired = true; tapForInventory = false; TryOpen(); }
 				}
-				else heldSince = -1f;
+				else
+				{
+					if (heldSince >= 0f && !heldFired && tapForInventory) InventoryKeyGuard.OpenInventory();
+					heldSince = -1f; tapForInventory = false;
+				}
 			}
 			catch (Exception e) { Warn("Update: " + e.Message); }
 		}

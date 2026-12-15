@@ -2,6 +2,8 @@
 
 BepInEx 6 (Unity.Mono) mod. Stand next to a computer and **hold I** (0.6 s) to boot OS/Net. Esc or I closes it.
 
+The window has a tab column on the left (Home plus every app) in the game's amber-on-dark style; Home shows your accounts, quick actions and what each app does.
+
 ## Devices
 - **Computers** you place or find: Old Computer (slow, basic apps), PC / Laptop / All-in-One, Gaming PC (fastest). Need power.
 - **Internet Cafe**: pay per hour (20 OC by default).
@@ -11,7 +13,7 @@ BepInEx 6 (Unity.Mono) mod. Stand next to a computer and **hold I** (0.6 s) to b
 ## Apps
 - **O-Market** — order items and furniture from shops, delivered by mail. Remote fee on top of the shop price.
 - **Trader** — see what every shop pays for what you carry and sell by courier (worse rate + courier fee).
-- **Bank** — balance, OC↔RM exchange, loans paid back through the game's invoices; shortcut to Bank Inventory's item bank.
+- **Bank** — balance, OC↔RM exchange, loans (limited to what the game's own bank would lend you) paid back through the game's invoices; shortcut to Bank Inventory's item bank.
 - **Mail** — order confirmations, parcels on the way, bills and scams (opening attachments can give you a virus).
 - **Stalburg Exchange** — shares in 9 city companies; prices move daily with the news and your own sales; weekly dividends.
 - **Job board** — delivery jobs for a reward.

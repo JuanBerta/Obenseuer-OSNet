@@ -26,7 +26,7 @@ namespace OSNetMod
 				}
 				string state = a.underConstruction ? " · under construction" : a.evictionStarted ? " · eviction in " + Hours(a.evictionSecondsLeft) : a.moveStarted ? " · moving in, " + Hours(a.moveSecondsLeft) : "";
 				GUILayout.BeginHorizontal(Ui.sBox);
-				GUILayout.Label("<b>Apt " + a.apartmentNumber + "</b>  floor " + a.apartmentFloor + " · " + a.type, Ui.sText, GUILayout.Width(330));
+				GUILayout.Label("<b>Apt " + a.apartmentNumber + "</b>  floor " + a.apartmentFloor + " · " + ApartmentKind(a), Ui.sText, GUILayout.Width(330));
 				GUILayout.Label(who + state, Ui.sSmall, GUILayout.Width(330));
 				if (a.resident != null && a.resident.resident != null && a.resident.resident.ID > 0)
 					GUILayout.Label(OSNetPlugin.Price(a.resident.incomeOc, a.resident.incomeRm) + " rent", Ui.sSmall);
@@ -43,6 +43,10 @@ namespace OSNetMod
 			}
 			catch (Exception) { }
 		}
+
+		// a.type is a Unity ScriptableObject, and its ToString() gives "name (TenementApartmentType)" (the asset has no name).
+		// What we want is its size: Small, Medium, Large or Shop.
+		private static string ApartmentKind(TenementApartment a) { return a.type != null ? a.type.size.ToString() : "?"; }
 
 		private static string Hours(int sec) { return (sec / 3600f).ToString("0.#", CultureInfo.InvariantCulture) + " h"; }
 	}
@@ -118,7 +122,7 @@ namespace OSNetMod
 			Line(OSNetPlugin.FeeCutLevel.Value, "Lower O-Market fees and faster delivery; spot scam mail");
 			Line(OSNetPlugin.StockInfoLevel.Value, "Stock price history");
 			Line(OSNetPlugin.DarkWebLevel.Value, "??? (from a computer)");
-			Line(OSNetPlugin.InsiderLevel.Value, "Insider stock news; best remote sale rates and loans");
+			Line(OSNetPlugin.InsiderLevel.Value, "Insider stock news; best remote sale rates");
 			Ui.H("Security");
 			var s = State.D;
 			if (!s.infected) { Ui.P("<color=#8cd97f>No threats found.</color>"); return; }

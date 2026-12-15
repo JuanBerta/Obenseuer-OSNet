@@ -20,7 +20,7 @@ namespace OSNetMod
 	[BepInPlugin("JuanBerta.Obenseuer.OSNet", "OS/Net", Version)]
 	public class OSNetPlugin : BaseUnityPlugin
 	{
-		public const string Version = "0.1.1";
+		public const string Version = "0.1.2";
 		internal static OSNetPlugin Instance;
 
 		internal static ConfigEntry<KeyboardShortcut> OpenKey;
@@ -30,7 +30,7 @@ namespace OSNetMod
 		internal static ConfigEntry<float> XpPerAction, XpDailyCap;
 		internal static ConfigEntry<int> DarkWebLevel, StockInfoLevel, TraderAllShopsLevel, FeeCutLevel, InsiderLevel;
 		internal static ConfigEntry<float> DarkWebTraceChance, ScamMailChance, LoanInterest;
-		internal static ConfigEntry<int> LoanDays, MaxLoan;
+		internal static ConfigEntry<int> LoanDays;
 		internal static ConfigEntry<bool> PhoneNeedsBattery, DesktopNeedsPower, Viruses;
 
 		private void Awake()
@@ -49,7 +49,6 @@ namespace OSNetMod
 			ExchangeFee = Config.Bind("Fees", "ExchangeFee", 0.05f, "Fee on OC/RM exchange in the Bank app (0.05 = 5%).");
 			LoanInterest = Config.Bind("Bank", "LoanInterest", 0.15f, "Interest on a loan (0.15 = pay back 15% more).");
 			LoanDays = Config.Bind("Bank", "LoanDays", 7, "Days to pay a loan back. It arrives as one of the game's invoices.");
-			MaxLoan = Config.Bind("Bank", "MaxLoanOC", 5000, "Largest loan, at Computers level 10 (less at lower levels).");
 			XpPerAction = Config.Bind("Skill", "ComputersXpPerAction", 0.02f, "Computers skill gained per action in OS/Net (0.02 = 1/50 of a level).");
 			XpDailyCap = Config.Bind("Skill", "ComputersXpDailyCap", 0.25f, "Most Computers skill OS/Net can give per in-game day.");
 			TraderAllShopsLevel = Config.Bind("Unlocks", "TraderAllShopsLevel", 3, "Computers level to see every shop in the Trader app (below it: shops in the area you are in).");

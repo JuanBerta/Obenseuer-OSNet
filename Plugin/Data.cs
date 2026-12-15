@@ -58,13 +58,18 @@ namespace OSNetMod
 			return list;
 		}
 
-		// Would this shop buy the item (the game's own rule: its categories, or the item by name; never its forbidden ones)?
-		internal bool WouldBuy(Item it)
+		// The shop's category lists as arrays, built once (the game's check takes arrays).
+		[JsonIgnore] private string[] allowedArr, forbiddenArr;
+
+		// Would this shop buy the item? We ask the game's own rule (the one a shop's slots use), so it also looks at what the item
+		// holds: with the stack's meta, a Fancy Glass Bottle full of Mushroom Brandy counts as alcohol, not only as a bottle.
+		// Rule: a forbidden category always says no; otherwise the item, its categories or the liquid inside must be in the allowed list.
+		internal bool WouldBuy(Item it, object[] meta = null)
 		{
 			if (!Buys || it == null) return false;
-			if (bf != null && it.Categories != null && it.Categories.Any(c => bf.Contains(c))) return false;
-			if (ba.Contains("_item_" + it.Title)) return true;
-			return it.Categories != null && it.Categories.Any(c => ba.Contains(c));
+			if (allowedArr == null) { allowedArr = ba.ToArray(); forbiddenArr = bf != null ? bf.ToArray() : new string[0]; }
+			try { return SlotController.CheckIfInAllowedCategoy(it, allowedArr, forbiddenArr, meta); }
+			catch (Exception) { return false; }
 		}
 
 		internal bool OpenNow()

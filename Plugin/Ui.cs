@@ -54,7 +54,11 @@ namespace OSNetMod
 			OSNetPlugin.GainXp(0.5f);
 		}
 
-		internal static void Close() { SetOpen(false); State.Save(); }
+		// Frame number until which the game's keys stay hidden after closing. Without it, the ESC that closes OS/Net is still
+		// "pressed" in that same frame, and the game (which may run after us) reads it and opens its pause menu too.
+		internal static int BlockKeysUntilFrame = -1;
+
+		internal static void Close() { BlockKeysUntilFrame = Time.frameCount + 1; SetOpen(false); State.Save(); }
 
 		internal static void Toast(string s) { toast = s; toastUntil = Time.realtimeSinceStartup + 4f; }
 
@@ -138,6 +142,16 @@ namespace OSNetMod
 		internal static void Draw()
 		{
 			if (!Open) return;
+			// ESC while a text field (the search box) has focus: IMGUI hands the key to the field first, so the Update check can miss it.
+			// Look at the event before anything is drawn, use it up so nothing else reacts, and close.
+			Event ev = Event.current;
+			if (ev != null && ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape)
+			{
+				ev.Use();
+				GUIUtility.keyboardControl = 0;
+				Do(Close);
+				return;
+			}
 			Styles();
 			Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
 			float w = Mathf.Min(1100f, Screen.width - 80f), h = Mathf.Min(720f, Screen.height - 80f);
@@ -262,7 +276,8 @@ namespace OSNetMod
 		{
 			return AccessTools.GetDeclaredMethods(typeof(InputManager)).Where(m => Names.Contains(m.Name) && m.ReturnType == typeof(bool)).Cast<MethodBase>();
 		}
-		private static bool Prefix(ref bool __result) { if (!Ui.Open) return true; __result = false; return false; }
+		// Also blocked for one frame after closing (see BlockKeysUntilFrame), so the closing ESC does not open the game menu.
+		private static bool Prefix(ref bool __result) { if (!Ui.Open && Time.frameCount > Ui.BlockKeysUntilFrame) return true; __result = false; return false; }
 	}
 
 	[HarmonyPatch]

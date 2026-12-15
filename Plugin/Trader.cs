@@ -29,14 +29,17 @@ namespace OSNetMod
 			search = Ui.Search(search);
 			var stacks = Inventory.instance.GetPlayerItems().Where(s => s != null && s.itemAmount > 0 && s.itemReference != null && s.itemReference.Item != null).ToList();
 			if (stacks.Count == 0) { Ui.Muted("You carry nothing to sell."); return; }
-			foreach (var st in stacks.OrderBy(s => s.itemReference.Item.Title))
+			// The name the game shows for the stack, with what it holds: "Mushroom Brandy in a Fancy Glass Bottle", not just "Fancy Glass Bottle".
+			foreach (var st in stacks.OrderBy(s => FullName(s)))
 			{
 				Item it = st.itemReference.Item;
-				if (search.Length > 0 && it.Title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
-				var offers = Data.Vendors.Where(v => v.WouldBuy(it) && st.ownerId <= 1).Select(v => new { v, p = Data.SellPrice(v, st) }).Where(o => o.p > 0f).OrderByDescending(o => o.v.PaysIn == Money.Currency.RM ? o.p * 10f : o.p).ToList();
+				string title = FullName(st);
+				if (search.Length > 0 && title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+				// st.Meta is passed so the shop's rule can see the liquid inside (a bottle of brandy is sold to shops that buy alcohol).
+				var offers = Data.Vendors.Where(v => v.WouldBuy(it, st.Meta) && st.ownerId <= 1).Select(v => new { v, p = Data.SellPrice(v, st) }).Where(o => o.p > 0f).OrderByDescending(o => o.v.PaysIn == Money.Currency.RM ? o.p * 10f : o.p).ToList();
 				GUILayout.BeginVertical(Ui.sBox);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(it.Title + " ×" + st.itemAmount + (st.ownerId > 1 ? "  <color=#e07a5f>stolen</color>" : ""), Ui.sText, GUILayout.Width(360));
+				GUILayout.Label(title + " ×" + st.itemAmount + (st.ownerId > 1 ? "  <color=#e07a5f>stolen</color>" : ""), Ui.sText, GUILayout.Width(360));
 				if (offers.Count == 0) GUILayout.Label("No shop buys this.", Ui.sMuted);
 				else
 				{
@@ -62,6 +65,13 @@ namespace OSNetMod
 			}
 		}
 
+		// The game's own title for a stack (Item.GetItemTitle with the stack's meta). Falls back to the base item name.
+		private static string FullName(ItemStack st)
+		{
+			try { return st.itemReference.Item.GetItemTitle(st.Meta); }
+			catch (Exception) { return st.itemReference.Item.Title; }
+		}
+
 		private static string Show(Vendor v, float p)
 		{
 			return v.PaysIn == Money.Currency.RM ? OSNetPlugin.Price(0, Mathf.Round(p * 100f) / 100f) : OSNetPlugin.Price(Mathf.FloorToInt(p), 0f);
@@ -73,16 +83,21 @@ namespace OSNetMod
 			int fee = Mathf.RoundToInt(OSNetPlugin.CourierFee.Value);
 			if (fee > 0 && !Money.instance.CheckMoney(fee, Money.Currency.OC)) { Ui.Toast("You need " + fee + " OC for the courier."); return; }
 			Item it = st.itemReference.Item;
+			string title = FullName(st);
 			int n = st.itemAmount;
 			float each = Data.SellPrice(v, st) * Rate;
 			float total = each * n;
-			Inventory.instance.RemoveItems(it.ID, n, false, st.ownerId, true);
+			// Take away exactly the stack that was listed. The old way removed items by item id, which could take bottles from
+			// another stack of the same bottle (for example an empty one) while paying for the brandy one.
+			SlotController sc = Inventory.instance.GetSlotControllerByStack(st);
+			if (sc == null || sc.itemStack != st) { Ui.Toast("That item is not in your inventory any more."); return; }
+			sc.RemoveItem();
 			if (v.PaysIn == Money.Currency.RM) Money.instance.AddMoney(Mathf.Round(total * 100f) / 100f, Money.Currency.RM);
 			else Money.instance.AddMoney(Mathf.FloorToInt(total), Money.Currency.OC);
 			if (fee > 0) Money.instance.RemoveMoney(fee, Money.Currency.OC);
 			Stocks.NoteSale(it, v.PaysIn == Money.Currency.RM ? total * 10f : total);
 			OSNetPlugin.GainXp(2f);
-			Ui.Toast("Sold " + it.Title + " ×" + n + " to " + v.n + " for " + Show(v, total) + " (courier " + fee + " OC).");
+			Ui.Toast("Sold " + title + " ×" + n + " to " + v.n + " for " + Show(v, total) + " (courier " + fee + " OC).");
 		}
 	}
 }

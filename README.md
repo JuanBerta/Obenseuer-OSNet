@@ -27,3 +27,6 @@ Uses the game's **Computers** skill: actions train it a little (daily cap); leve
 
 ## Install
 Put `OSNet.dll` and `osnet-data.json` in `BepInEx/plugins/OSNet/`. Per-character data is saved in `BepInEx/config/OSNet/`.
+
+## License
+MIT, see [LICENSE](LICENSE).

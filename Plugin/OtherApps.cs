@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -57,19 +58,30 @@ namespace OSNetMod
 		// Finds a loaded plugin's MonoBehaviour by its type's namespace or name (case-insensitive).
 		private static object Plugin(string part)
 		{
+			// Runs every frame while the Shortcuts app is open, so the answer is kept for 2 seconds.
+			float now = Time.realtimeSinceStartup;
+			PluginHit hit;
+			if (cache.TryGetValue(part, out hit) && now < hit.until) return hit.plugin;
+			object found = null;
 			try
 			{
-				foreach (var mb in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>())
+				// FindObjectsOfTypeAll (not FindObjectsOfType): BepInEx keeps its plugin objects hidden, and the plain version skips those.
+				foreach (var mb in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
 				{
+					if (mb == null) continue;
 					var t = mb.GetType();
 					if (!typeof(BepInEx.Unity.Mono.BaseUnityPlugin).IsAssignableFrom(t)) continue;
 					string n = (t.FullName ?? "").Replace(" ", "");
-					if (n.IndexOf(part.Replace(" ", ""), StringComparison.OrdinalIgnoreCase) >= 0) return mb;
+					if (n.IndexOf(part.Replace(" ", ""), StringComparison.OrdinalIgnoreCase) >= 0) { found = mb; break; }
 				}
 			}
 			catch (Exception) { }
-			return null;
+			cache[part] = new PluginHit { plugin = found, until = now + 2f };
+			return found;
 		}
+
+		private struct PluginHit { public object plugin; public float until; }
+		private static readonly Dictionary<string, PluginHit> cache = new Dictionary<string, PluginHit>();
 
 		internal static bool HasBankInventory { get { return Plugin("bankinventory") != null; } }
 		internal static bool HasFastTravel { get { return AccessTools.TypeByName("FastTravelMod.TravelWindow") != null; } }

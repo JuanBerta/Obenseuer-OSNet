@@ -192,7 +192,7 @@ namespace OSNetMod
 			texGround = Solid(cGround);
 			texRail = Solid(cRail);
 			texRowRule = Solid(cRowRule);
-			texTrack = Solid(cRailRule);
+			texTrack = Solid(cRule);
 			texAmber = Solid(cAmber);
 
 			// Text
@@ -252,11 +252,11 @@ namespace OSNetMod
 			sBar.normal.background = Slice(cGround, cRailRule, false, true, false, false);
 			sBarText = new GUIStyle(sText) { fontSize = 13, wordWrap = false, alignment = TextAnchor.MiddleLeft, normal = { textColor = new Color(0.81f, 0.77f, 0.66f) } };
 
-			// Tabs: dark with a rule under each; the open one is solid amber and sticks out into the page.
+			// Tabs: dark with a rule under each; the open one is solid amber.
 			sTab = new GUIStyle(GUI.skin.button)
 			{
 				fontSize = 16, alignment = TextAnchor.MiddleLeft, border = Edges(false, false, false, true),
-				padding = new RectOffset(20, 40, 0, 0), margin = new RectOffset(0, 0, 0, 0)
+				padding = new RectOffset(20, 8, 0, 0), margin = new RectOffset(0, 0, 0, 0), clipping = TextClipping.Overflow
 			};
 			var tab = Slice(cRail, cRailRule, false, false, false, true);
 			var tabHover = Slice(cHover, cRailRule, false, false, false, true);
@@ -308,7 +308,7 @@ namespace OSNetMod
 			Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
 
 			// Layout numbers (pixels)
-			const float headH = 46f, barH = 38f, railW = 212f, stick = 20f, tabH = 42f;
+			const float headH = 46f, barH = 38f, railW = 212f, tabH = 42f;
 			float w = Mathf.Min(1280f, Screen.width - 60f), h = Mathf.Min(740f, Screen.height - 60f);
 			var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
 			var page = new Rect(r.x + railW, r.y + headH, r.width - railW, r.height - headH - barH);
@@ -329,14 +329,14 @@ namespace OSNetMod
 			GUILayout.EndHorizontal();
 			GUILayout.EndArea();
 
-			// Tab column background, then the page. Tabs are drawn after the page so the open one can overlap its edge.
+			// Tab column background, then the page, then the tabs on top.
 			GUI.DrawTexture(new Rect(r.x, page.y, railW, page.height), texRail);
 			GUI.Box(page, GUIContent.none, sPageBg);
 
 			int unread = State.D != null ? State.D.mail.Count(m => !m.read) : 0;
 			App clicked = null; bool home = false;
 			float ty = page.y + 6f;
-			if (GUI.Button(new Rect(r.x, ty, current == null ? railW + stick : railW, tabH), "Home", current == null ? sTabOn : sTab)) home = true;
+			if (GUI.Button(new Rect(r.x, ty, railW, tabH), "Home", current == null ? sTabOn : sTab)) home = true;
 			ty += tabH;
 			foreach (var a in Apps)
 			{
@@ -345,7 +345,7 @@ namespace OSNetMod
 				if (!ok && why == "hidden") continue;
 				bool on = current == a;
 				GUI.enabled = ok;   // locked apps stay visible but greyed; the reason is listed on the Home page
-				if (GUI.Button(new Rect(r.x, ty, on ? railW + stick : railW, tabH), a.title, on ? sTabOn : sTab) && ok && !on) clicked = a;
+				if (GUI.Button(new Rect(r.x, ty, railW, tabH), a.title, on ? sTabOn : sTab) && ok && !on) clicked = a;
 				GUI.enabled = true;
 				if (a.id == "mail" && unread > 0)
 					GUI.Label(new Rect(r.x + railW - 52f, ty + 10f, 30f, 22f), unread > 99 ? "99+" : unread.ToString(), on ? sBadgeOn : sBadge);
@@ -461,7 +461,7 @@ namespace OSNetMod
 			GUILayout.BeginHorizontal();
 			GUILayout.Label(OSNetPlugin.Price(OSNetPlugin.OC, 0f) + "     " + OSNetPlugin.RM.ToString("0.00", CultureInfo.InvariantCulture) + " RM", sBarText, GUILayout.Height(bar.height - 1));
 			GUILayout.FlexibleSpace();
-			GUILayout.Label("Computers " + OSNetPlugin.Skill.ToString("0.0", CultureInfo.InvariantCulture), sBarText, GUILayout.Height(bar.height - 1));
+			GUILayout.Label("Computers " + OSNetPlugin.Skill.ToString("0.00", CultureInfo.InvariantCulture), sBarText, GUILayout.Height(bar.height - 1));
 			GUILayout.Space(8);
 			// Small meter: how far through the current Computers level you are (the part after the decimal point)
 			Rect mr = GUILayoutUtility.GetRect(90f, bar.height - 1, GUILayout.Width(90f));

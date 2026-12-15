@@ -20,7 +20,7 @@ namespace OSNetMod
 	[BepInPlugin("JuanBerta.Obenseuer.OSNet", "OS/Net", Version)]
 	public class OSNetPlugin : BaseUnityPlugin
 	{
-		public const string Version = "0.2.0";
+		public const string Version = "0.2.1";
 		internal static OSNetPlugin Instance;
 
 		internal static ConfigEntry<KeyboardShortcut> OpenKey;

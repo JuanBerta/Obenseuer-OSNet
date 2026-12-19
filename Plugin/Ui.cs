@@ -26,7 +26,6 @@ namespace OSNetMod
 		private static string toast; private static float toastUntil;
 		private static Vector2 scroll;
 		private static CursorLockMode prevLock; private static bool prevVisible;
-		private static UnityEngine.EventSystems.EventSystem pausedEvents;
 		private static GameObject holder;
 		private static Action pending;
 		// Styles shared with the apps (they draw with these), plus the ones only the window shell uses.
@@ -100,12 +99,9 @@ namespace OSNetMod
 			if (open)
 			{
 				prevLock = Cursor.lockState; prevVisible = Cursor.visible;
-				try
-				{
-					pausedEvents = UnityEngine.EventSystems.EventSystem.current;
-					if (pausedEvents != null && pausedEvents.enabled) pausedEvents.enabled = false; else pausedEvents = null;
-				}
-				catch (Exception) { pausedEvents = null; }
+				// Note: we deliberately do NOT switch the game's EventSystem off while the window is open. An earlier version did
+				// (to stop clicks reaching the game's own UI behind the window), but if the game swapped or toggled the EventSystem
+				// meanwhile, it stayed off after closing and every other menu (pause menu...) stopped reacting until a scene change.
 				try
 				{
 					if (holder == null) { holder = new GameObject("OSNet_Window"); UnityEngine.Object.DontDestroyOnLoad(holder); }
@@ -115,8 +111,6 @@ namespace OSNetMod
 			}
 			else
 			{
-				try { if (pausedEvents != null) pausedEvents.enabled = true; } catch (Exception) { }
-				pausedEvents = null;
 				try { if (holder != null && GameController.instance != null) GameController.instance.ControlsEnabled(holder); } catch (Exception) { }
 				Cursor.lockState = prevLock; Cursor.visible = prevVisible;
 				GUI.FocusControl(null);

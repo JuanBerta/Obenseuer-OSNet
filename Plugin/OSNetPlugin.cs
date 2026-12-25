@@ -20,7 +20,7 @@ namespace OSNetMod
 	[BepInPlugin("JuanBerta.Obenseuer.OSNet", "OS/Net", Version)]
 	public class OSNetPlugin : BaseUnityPlugin
 	{
-		public const string Version = "0.2.3";
+		public const string Version = "0.2.4";
 		internal static OSNetPlugin Instance;
 
 		internal static ConfigEntry<KeyboardShortcut> OpenKey;
@@ -148,7 +148,20 @@ namespace OSNetMod
 		// ---- the Computers skill ----
 		internal static float Skill
 		{
-			get { try { return PlayerStats.instance.GetSkillWithEffects(PlayerStats.PlayerSkillType.Computers); } catch (Exception) { return 0f; } }
+			get
+			{
+				try
+				{
+					// The real value with its progress (e.g. 3.28), the same one the Character screen shows.
+					// The game's "with effects" value drops the progress and a small penalty can turn level 3 into 2.997,
+					// so it only counts when it is higher (a temporary mushroom boost).
+					float trained = 0f;
+					foreach (var sk in PlayerStats.instance.Skills)
+						if (sk != null && sk.Type == PlayerStats.PlayerSkillType.Computers) trained = sk.Skill;
+					return Mathf.Max(trained, PlayerStats.instance.GetSkillWithEffects(PlayerStats.PlayerSkillType.Computers));
+				}
+				catch (Exception) { return 0f; }
+			}
 		}
 		internal static int Level { get { return Mathf.FloorToInt(Skill); } }
 

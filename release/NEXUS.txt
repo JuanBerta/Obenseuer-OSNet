@@ -5,11 +5,12 @@ OS/Net
 An operating system for the computers in Obenseuer: order from shops, sell by courier, bank, trade shares, take delivery jobs and check your tenement. Made with AI assistance.
 
 === FILE DESCRIPTION ===
-OS/Net 0.2.3 for BepInEx 6. Extract into the Obenseuer folder.
+OSNet 0.2.4 for BepInEx 6. Extract into the Obenseuer folder.
 
 === CHANGELOG ===
-0.2.3
+0.2.4
 - First release on Nexus Mods.
+- Computers unlocks now follow your real skill level.
 
 === FULL DESCRIPTION (BBCode) ===
 [size=5][b]OS/Net[/b][/size]

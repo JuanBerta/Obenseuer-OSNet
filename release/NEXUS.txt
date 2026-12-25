@@ -1,0 +1,58 @@
+=== NAME ===
+OS/Net
+
+=== SHORT DESCRIPTION (summary) ===
+An operating system for the computers in Obenseuer: order from shops, sell by courier, bank, trade shares, take delivery jobs and check your tenement. Made with AI assistance.
+
+=== FILE DESCRIPTION ===
+OS/Net 0.2.3 for BepInEx 6. Extract into the Obenseuer folder.
+
+=== CHANGELOG ===
+0.2.3
+- First release on Nexus Mods.
+
+=== FULL DESCRIPTION (BBCode) ===
+[size=5][b]OS/Net[/b][/size]
+[i]Put the computers in your tenement to work.[/i]
+
+Stand next to a computer and [b]hold I[/b] to boot OS/Net. Press Esc or I to close it.
+
+[size=4][b]Apps[/b][/size]
+[list]
+[*][b]O-Market:[/b] order items and furniture from shops, delivered by mail, for a remote fee. Search by shop name or by what you want to buy.
+[*][b]Trader:[/b] see what shops pay for the things you carry, and sell by courier at a lower rate plus a courier fee.
+[*][b]Bank:[/b] balance, OC and RM exchange, and loans paid back through the game's invoices.
+[*][b]Mail:[/b] order notices, parcels on the way, bills and scams. Be careful with attachments.
+[*][b]Stalburg Exchange:[/b] shares in 9 city companies. Prices move once a day, and some pay dividends.
+[*][b]Job board:[/b] deliveries people pay for.
+[*][b]Shroomekko News:[/b] headlines that hint where share prices go next.
+[*][b]Tenement:[/b] your apartments, residents and rent.
+[*][b]Shortcuts and System:[/b] links to other mods, your device, skill unlocks and virus cleaning.
+[/list]
+
+[size=4][b]Devices[/b][/size]
+Computers you find or place, the Internet Cafe (paid by the hour), and phones or tablets you carry. What you can do depends on the device. Computers need power, and phones need battery.
+
+[size=4][b]Computers skill[/b][/size]
+Using OS/Net trains the game's Computers skill, and higher levels unlock more features.
+
+[size=4][b]Settings[/b][/size]
+Fees, rates and unlock levels are in BepInEx\config\JuanBerta.Obenseuer.OSNet.cfg.
+
+[size=4][b]Optional mods[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/obeseuer/mods/58]Bank Inventory[/url], [url=https://www.nexusmods.com/obeseuer/mods/96]Fast Travel[/url] and [url=https://www.nexusmods.com/obeseuer/mods/81]Loot Map[/url] appear under Shortcuts.
+[*][url=https://www.nexusmods.com/obeseuer/mods/88]Special Orders[/url] also lists your O-Market orders.
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+Obenseuer with BepInEx 6 (x64).
+
+[size=4][b]Installation[/b][/size]
+Extract the zip into your Obenseuer folder. The mod ends up in BepInEx\plugins\OSNet\.
+
+[size=4][b]Source code[/b][/size]
+[url=https://github.com/JuanBerta/Obenseuer-OSNet]github.com/JuanBerta/Obenseuer-OSNet[/url] (MIT)
+
+[size=4][b]Made with AI[/b][/size]
+This mod was written with the assistance of AI (Claude by Anthropic) under my direction.

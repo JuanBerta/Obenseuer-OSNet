@@ -37,7 +37,7 @@ namespace OSNetMod
 		{
 			if (shop == null) { ShopList(); return; }
 			GUILayout.BeginHorizontal();
-			if (Ui.B("← All shops", 110)) { shop = null; search = ""; return; }
+			if (Ui.B("← All shops", 110)) { shop = null; search = listSearch; return; }
 			GUILayout.Label("<b>" + shop.Label + "</b>", Ui.sText);
 			GUILayout.EndHorizontal();
 			Ui.Muted("Shop price + " + Mathf.RoundToInt(Fee * 100f) + "% O-Market fee. Arrives in your mailbox (furniture too)." + (OSNetPlugin.Level < OSNetPlugin.FeeCutLevel.Value ? " Computers " + OSNetPlugin.FeeCutLevel.Value + " lowers the fee and the wait." : ""));
@@ -54,17 +54,63 @@ namespace OSNetMod
 			if (furnitureTab) FurnitureList(); else ItemList();
 		}
 
-		private static void ShopList()
+		// One row of the shop list. sells = the matching things it sells (null when nothing but the shop's name matched).
+		private struct ShopHit { public Vendor v; public string sells; public bool byName; public bool onlyFurniture; }
+		private static List<ShopHit> hits;
+		private static string hitsFor;          // the search text "hits" was made for
+		private static string listSearch = "";  // what was typed in the shop list, to restore it when going back
+
+		private static bool Has(string text, string q) { return text != null && text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0; }
+
+		// Going through every shop's stock is too slow to repeat on each GUI pass, so it is done only when the text changes.
+		private static List<ShopHit> FindShops(string q)
 		{
-			Ui.P("Pick a shop. Every shop's full stock list, not just what's on the shelf today.");
-			search = Ui.Search(search);
+			if (hits != null && hitsFor == q) return hits;
+			hitsFor = q;
+			hits = new List<ShopHit>();
 			foreach (var v in Data.Vendors.Where(v => v.SellsItems || v.SellsFurniture).OrderBy(v => v.p).ThenBy(v => v.n))
 			{
-				if (search.Length > 0 && v.Label.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+				bool byName = q.Length == 0 || Has(v.Label, q);
+				var items = new List<string>();
+				var furniture = new List<string>();
+				if (q.Length >= 2)   // one letter would match nearly everything
+				{
+					if (v.SellsItems) items.AddRange(v.Stock().Where(kv => Has(kv.Key.Title, q)).Select(kv => kv.Key.Title));
+					if (v.SellsFurniture) furniture.AddRange(v.f.Where(t => Has(t, q) && Data.FurniturePrice.ContainsKey(t)));
+				}
+				var found = items.Concat(furniture).Distinct().ToList();
+				if (!byName && found.Count == 0) continue;
+				string sells = null;
+				if (found.Count > 0) sells = "Sells: " + string.Join(", ", found.Take(4).ToArray()) + (found.Count > 4 ? "  +" + (found.Count - 4) + " more" : "");
+				hits.Add(new ShopHit { v = v, sells = sells, byName = byName, onlyFurniture = items.Count == 0 && furniture.Count > 0 });
+			}
+			return hits;
+		}
+
+		private static void ShopList()
+		{
+			Ui.P("Pick a shop, or search for a shop or for something you want to buy. Full stock lists, not just what's on the shelf today.");
+			search = Ui.Search(search);
+			var list = FindShops(search.Trim());
+			if (list.Count == 0) Ui.Muted("No shop matches that, by name or by what it sells.");
+			foreach (var h in list)
+			{
+				var v = h.v;
 				GUILayout.BeginHorizontal(Ui.sBox);
+				GUILayout.BeginVertical();
 				GUILayout.Label(v.Label + (v.SellsFurniture ? "  <color=#d9a441>furniture</color>" : ""), Ui.sText);
+				if (h.sells != null) GUILayout.Label(h.sells, Ui.sMuted);
+				GUILayout.EndVertical();
 				GUILayout.FlexibleSpace();
-				if (Ui.B("Open", 80)) { shop = v; search = ""; furnitureTab = !v.SellsItems; OSNetPlugin.GainXp(); }
+				if (Ui.B("Open", 80))
+				{
+					shop = v; listSearch = search;
+					// Found by what it sells: open it already filtered to those things. Found by name: show everything.
+					bool keep = !h.byName;
+					search = keep ? search.Trim() : "";
+					furnitureTab = !v.SellsItems || (keep && h.onlyFurniture);
+					OSNetPlugin.GainXp();
+				}
 				GUILayout.EndHorizontal();
 			}
 		}

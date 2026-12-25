@@ -11,7 +11,7 @@ The window has a tab column on the left (Home plus every app) in the game's ambe
 - Walking away, a power cut or the cafe hour running out closes OS/Net.
 
 ## Apps
-- **O-Market** — order items and furniture from shops, delivered by mail. Remote fee on top of the shop price.
+- **O-Market** — order items and furniture from shops, delivered by mail. Remote fee on top of the shop price. The search box also finds shops by what they sell.
 - **Trader** — see what every shop pays for what you carry and sell by courier (worse rate + courier fee).
 - **Bank** — balance, OC↔RM exchange, loans (limited to what the game's own bank would lend you) paid back through the game's invoices; shortcut to Bank Inventory's item bank.
 - **Mail** — order confirmations, parcels on the way, bills and scams (opening attachments can give you a virus).

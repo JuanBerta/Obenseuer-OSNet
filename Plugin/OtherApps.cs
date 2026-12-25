@@ -55,14 +55,14 @@ namespace OSNetMod
 	/// <summary>Shortcuts to other mods: Fast Travel, Loot Map, Bank Inventory.</summary>
 	internal static class Links
 	{
+		// Draw() runs several times per frame, so everything it asks about other mods is looked up once and remembered.
+		// All plugins are already loaded when OS/Net can be opened, so "not found" can be remembered too.
+
 		// Finds a loaded plugin's MonoBehaviour by its type's namespace or name (case-insensitive).
 		private static object Plugin(string part)
 		{
-			// Runs every frame while the Shortcuts app is open, so the answer is kept for 2 seconds.
-			float now = Time.realtimeSinceStartup;
-			PluginHit hit;
-			if (cache.TryGetValue(part, out hit) && now < hit.until) return hit.plugin;
-			object found = null;
+			object found;
+			if (cache.TryGetValue(part, out found)) return found;
 			try
 			{
 				// FindObjectsOfTypeAll (not FindObjectsOfType): BepInEx keeps its plugin objects hidden, and the plain version skips those.
@@ -72,20 +72,30 @@ namespace OSNetMod
 					var t = mb.GetType();
 					if (!typeof(BepInEx.Unity.Mono.BaseUnityPlugin).IsAssignableFrom(t)) continue;
 					string n = (t.FullName ?? "").Replace(" ", "");
-					if (n.IndexOf(part.Replace(" ", ""), StringComparison.OrdinalIgnoreCase) >= 0) { found = mb; break; }
+					if (n.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0) { found = mb; break; }
 				}
 			}
 			catch (Exception) { }
-			cache[part] = new PluginHit { plugin = found, until = now + 2f };
+			cache[part] = found;
 			return found;
 		}
 
-		private struct PluginHit { public object plugin; public float until; }
-		private static readonly Dictionary<string, PluginHit> cache = new Dictionary<string, PluginHit>();
+		private static readonly Dictionary<string, object> cache = new Dictionary<string, object>();
+
+		// AccessTools.TypeByName goes through every type of every loaded assembly, which is far too slow to repeat while drawing.
+		private static Type fastTravel; private static bool fastTravelSearched;
+		private static Type FastTravel
+		{
+			get
+			{
+				if (!fastTravelSearched) { fastTravelSearched = true; fastTravel = AccessTools.TypeByName("FastTravelMod.TravelWindow"); }
+				return fastTravel;
+			}
+		}
 
 		internal static bool HasBankInventory { get { return Plugin("bankinventory") != null; } }
-		internal static bool HasFastTravel { get { return AccessTools.TypeByName("FastTravelMod.TravelWindow") != null; } }
-		internal static bool HasLootMap { get { return Plugin("Loot Map") != null || Plugin("lootmap") != null; } }
+		internal static bool HasFastTravel { get { return FastTravel != null; } }
+		internal static bool HasLootMap { get { return Plugin("lootmap") != null; } }
 
 		internal static void OpenItemBank()
 		{
@@ -98,7 +108,7 @@ namespace OSNetMod
 
 		internal static void OpenFastTravel()
 		{
-			var t = AccessTools.TypeByName("FastTravelMod.TravelWindow");
+			var t = FastTravel;
 			var m = t != null ? AccessTools.Method(t, "Toggle") : null;
 			Ui.Close();
 			if (m == null) { OSNetPlugin.Notify("OS/Net", "Fast Travel isn't installed."); return; }

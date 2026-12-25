@@ -62,6 +62,18 @@ namespace OSNetMod
 
 		private static bool Has(string text, string q) { return text != null && text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0; }
 
+		// Furniture also matches by its kind, so "storage" finds wine racks and chests. Used by the shop list and inside a shop.
+		private static bool FurnitureMatches(string title, string q)
+		{
+			string cat;
+			return Has(title, q) || (Data.FurnitureCat.TryGetValue(title, out cat) && Has(cat, q));
+		}
+
+		private static string Some(List<string> found)
+		{
+			return string.Join(", ", found.Take(4).ToArray()) + (found.Count > 4 ? "  +" + (found.Count - 4) + " more" : "");
+		}
+
 		// Going through every shop's stock is too slow to repeat on each GUI pass, so it is done only when the text changes.
 		private static List<ShopHit> FindShops(string q)
 		{
@@ -76,12 +88,14 @@ namespace OSNetMod
 				if (q.Length >= 2)   // one letter would match nearly everything
 				{
 					if (v.SellsItems) items.AddRange(v.Stock().Where(kv => Has(kv.Key.Title, q)).Select(kv => kv.Key.Title));
-					if (v.SellsFurniture) furniture.AddRange(v.f.Where(t => Has(t, q) && Data.FurniturePrice.ContainsKey(t)));
+					if (v.SellsFurniture) furniture.AddRange(v.f.Where(t => FurnitureMatches(t, q) && Data.FurniturePrice.ContainsKey(t)).Distinct());
 				}
-				var found = items.Concat(furniture).Distinct().ToList();
-				if (!byName && found.Count == 0) continue;
-				string sells = null;
-				if (found.Count > 0) sells = "Sells: " + string.Join(", ", found.Take(4).ToArray()) + (found.Count > 4 ? "  +" + (found.Count - 4) + " more" : "");
+				if (!byName && items.Count == 0 && furniture.Count == 0) continue;
+				// Items and furniture get a line each, so a long item list can't push the furniture out of sight.
+				var lines = new List<string>();
+				if (items.Count > 0) lines.Add("Items: " + Some(items.Distinct().ToList()));
+				if (furniture.Count > 0) lines.Add("Furniture: " + Some(furniture));
+				string sells = lines.Count > 0 ? string.Join("\n", lines.ToArray()) : null;
 				hits.Add(new ShopHit { v = v, sells = sells, byName = byName, onlyFurniture = items.Count == 0 && furniture.Count > 0 });
 			}
 			return hits;
@@ -139,7 +153,7 @@ namespace OSNetMod
 		{
 			foreach (string title in shop.f)
 			{
-				if (search.Length > 0 && title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+				if (search.Length > 0 && !FurnitureMatches(title, search.Trim())) continue;
 				int[] pr; if (!Data.FurniturePrice.TryGetValue(title, out pr)) continue;
 				int oc = Mathf.CeilToInt(pr[0] * (1f + Fee)); float rm = pr[1] > 0 ? Mathf.Round(pr[1] * (1f + Fee) * 10f) / 10f : 0f;
 				GUILayout.BeginHorizontal(Ui.sBox);
